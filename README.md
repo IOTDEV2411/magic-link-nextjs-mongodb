@@ -79,3 +79,18 @@ npm run dev
 ```
 
 4. Pide el enlace en [http://localhost:3000/login](http://localhost:3000/login) y ábrelo desde [http://localhost:8025](http://localhost:8025).
+
+<!-- BEGIN cc:que-se-valora -->
+¡Hola! Para que tengas una idea clara de qué busco al corregir tu proyecto "Magic Link", he preparado esta sección. Así sabrás dónde poner tu energía y qué aspectos son clave para una buena nota.
+
+## 📋 Qué se valora
+
+Aquí te cuento en qué me fijo cuando reviso tu trabajo:
+
+*   **Funcionalidad y cumplimiento del enunciado:** Esto es, con diferencia, lo que más pesa; me aseguro de que tu aplicación haga exactamente lo que se pide en el enunciado y que funcione sin problemas.
+*   **Calidad de código y arquitectura:** También es un aspecto importante; valoro mucho que tu código esté bien estructurado, sea fácil de leer y de mantener, y que las decisiones de diseño sean sensatas.
+*   **Video demo:** Este es otro punto importante; me fijo en que tu vídeo muestre claramente cómo funciona tu aplicación y que sea fácil de entender.
+*   **Documentación y decisiones:** Esto tiene un peso menor; miro que expliques bien tus decisiones importantes y que la documentación sea útil para entender tu proyecto.
+
+Recuerda que el detalle de lo que se pide está en el enunciado del proyecto, y la evaluación no penaliza por cosas que no se hayan solicitado explícitamente allí.
+<!-- END cc:que-se-valora -->
