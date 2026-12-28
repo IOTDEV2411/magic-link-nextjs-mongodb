@@ -1,5 +1,13 @@
 # Magic Link — Autenticación sin contraseñas
 
+[![CI](https://github.com/IOTDEV2411/magic-link-nextjs-mongodb/actions/workflows/ci.yml/badge.svg)](https://github.com/IOTDEV2411/magic-link-nextjs-mongodb/actions/workflows/ci.yml)
+![cobertura](https://img.shields.io/badge/cobertura_de_l%C3%ADneas-93.03%25-brightgreen)
+
+> Proyecto del máster **MISEIA** (CodeCrypto Academy). Este repositorio es la versión de
+> portafolio: el desarrollo y la evaluación se hicieron en el GitLab del curso, cuyo pipeline
+> ([`.gitlab-ci.yml`](.gitlab-ci.yml)) se conserva; aquí la CI corre en GitHub Actions
+> ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+
 Aplicación de **autenticación *passwordless* por enlace mágico de un solo uso** construida con **Next.js `16.5.3` (App Router)**, **TypeScript**, **Tailwind CSS v4**, **`jose` (JWT `HS256` en cookie `httpOnly`)**, **MongoDB (driver nativo `7.10.1`)** y **Nodemailer (`11.4.1`) + MailHog**.
 
 | Métrica | Resultado verificado |
@@ -7,7 +15,7 @@ Aplicación de **autenticación *passwordless* por enlace mágico de un solo uso
 | **Tests automatizados (Vitest `4.1.12`)** | **8 archivos · 32/32 en verde** (`mongodb-memory-server` + `jsonTransport`) |
 | **Cobertura global (V8)** | **93.03 % líneas** (`334/359`) · **93.07 % statements** · **85.16 % branches** · **95.65 % functions** |
 | **Cobertura dominio (`lib/`)** | **93.25 % líneas** · **93.30 % statements** · **85.27 % branches** · **95.16 % functions** |
-| **CI GitLab (`tags: [cloudrun]`)** | Pipeline shell sin Docker (`lint`, `typecheck`, `test:coverage`, `build`, `cobertura-coverage.xml`) |
+| **CI (GitHub Actions / GitLab)** | `.github/workflows/ci.yml` en GitHub (`ubuntu-latest`, Node 24) + `.gitlab-ci.yml` original conservado |
 
 ---
 
@@ -251,7 +259,7 @@ location: /login?reason=auth_required
 
 ---
 
-## Tests, cobertura y CI en GitLab
+## Tests, cobertura y CI (GitHub Actions y GitLab)
 
 ### Comandos de verificación
 
@@ -275,13 +283,10 @@ node .\scripts\benchmark-magic-link.mjs
 | **`proxy.ts`** | `92.30 %` | `83.33 %` | `100 %` | `92.30 %` | — |
 | **Route Handlers (`app/api/**`)** | `87.50–95.23 %` | `50–100 %` | `100 %` | `87.50–95.23 %` | — |
 
-### Pipeline CI (`.gitlab-ci.yml`)
+### Pipelines CI (`.github/workflows/ci.yml` y `.gitlab-ci.yml`)
 
-Configurado para el runner compartido de `gitlab.codecrypto.academy` con **`tags: [cloudrun]`** (ejecutor shell **sin Docker**; sin `image:` ni `services:`):
-1. Diagnóstico inicial del runner (`node -v`, `npm -v`, `uname -a`, `cat /etc/os-release || true`).
-2. Caché en `$CI_PROJECT_DIR` (`.npm/` y `.cache/mongodb-binaries/` vía `MONGOMS_DOWNLOAD_DIR`).
-3. Ejecución secuencial de `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test:coverage` y `npm run build` (sin `.env.local`).
-4. Extracción automática de cobertura con `coverage: '/Lines\s*:\s*(\d+(?:\.\d+)?)%/'` y reporte `coverage/cobertura-coverage.xml`.
+- **GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):** ejecuta en `ubuntu-latest` (Node 24) `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test:coverage` (con caché de `mongodb-memory-server`) y `npm run build` en cada push a `main` y pull request.
+- **GitLab CI ([`.gitlab-ci.yml`](.gitlab-ci.yml), conservado del curso):** configurado para el runner compartido con `tags: [cloudrun]` (ejecutor shell sin Docker), diagnóstico inicial, caché en `$CI_PROJECT_DIR`, extracción automática de cobertura y reporte `coverage/cobertura-coverage.xml`.
 
 ---
 
@@ -297,7 +302,6 @@ Las decisiones de diseño con sus alternativas, trade-offs y mediciones están d
   - [ADR-0005: Rate limiting persistido en MongoDB (trust boundary de IP) y estrategia CI sin Docker](docs/adr/0005-rate-limit-mongodb-y-ci-sin-docker.md)
 - **Justificación cuantitativa:** [docs/benchmarks.md](docs/benchmarks.md) — comparación reproducible en 2 pasadas (`2 500` documentos, `300` búsquedas) entre índice único en `tokenHash` (`EXPRESS_IXSCAN`, `docsExamined=1`, mejora `2.36x–2.89x` en `p50`) vs `COLLSCAN` (`docsExamined=2500`), más carrera concurrente `15 × 10` (`15/15 OK`, `135/135 TOKEN_USED`, `0` inconsistencias).
 - **Uso de IA y prueba de mutación:** [docs/uso-de-ia.md](docs/uso-de-ia.md) — trazabilidad completa de las 6 fases, tabla `borrador → cambio → motivo` y resultado literal de la prueba de mutación manual en `lib/token.ts`.
-- **Apoyo para el vídeo demo:** [docs/guion-video.md](docs/guion-video.md).
 
 ---
 
@@ -329,18 +333,3 @@ taskkill /PID <pid> /T /F
 ### Estado del despliegue público
 
 El **despliegue público queda aplazado intencionadamente** en esta entrega para evitar exponer MailHog públicamente en Internet o depender de un proveedor SMTP productivo con configuración DNS (SPF/DKIM/DMARC). En su lugar se entrega el despliegue local en producción completamente verificable y la cobertura completa de estados intermedios en UI (`fn_estados_intermedios_ui`).
-
-<!-- BEGIN cc:que-se-valora -->
-¡Hola! Para que tengas una idea clara de qué busco al corregir tu proyecto "Magic Link", he preparado esta sección. Así sabrás dónde poner tu energía y qué aspectos son clave para una buena nota.
-
-## 📋 Qué se valora
-
-Aquí te cuento en qué me fijo cuando reviso tu trabajo:
-
-*   **Funcionalidad y cumplimiento del enunciado:** Esto es, con diferencia, lo que más pesa; me aseguro de que tu aplicación haga exactamente lo que se pide en el enunciado y que funcione sin problemas.
-*   **Calidad de código y arquitectura:** También es un aspecto importante; valoro mucho que tu código esté bien estructurado, sea fácil de leer y de mantener, y que las decisiones de diseño sean sensatas.
-*   **Video demo:** Este es otro punto importante; me fijo en que tu vídeo muestre claramente cómo funciona tu aplicación y que sea fácil de entender.
-*   **Documentación y decisiones:** Esto tiene un peso menor; miro que expliques bien tus decisiones importantes y que la documentación sea útil para entender tu proyecto.
-
-Recuerda que el detalle de lo que se pide está en el enunciado del proyecto, y la evaluación no penaliza por cosas que no se hayan solicitado explícitamente allí.
-<!-- END cc:que-se-valora -->
