@@ -1,0 +1,43 @@
+stages:
+  - verify
+
+variables:
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  MONGOMS_DOWNLOAD_DIR: "$CI_PROJECT_DIR/.cache/mongodb-binaries"
+  NEXT_TELEMETRY_DISABLED: "1"
+
+verify:
+  stage: verify
+  tags:
+    - cloudrun
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - .npm/
+      - .cache/mongodb-binaries/
+  script:
+    - echo "=== Diagnóstico del runner ==="
+    - node -v
+    - npm -v
+    - uname -a
+    - cat /etc/os-release || true
+    - echo "=== Instalación limpia ==="
+    - npm ci --prefer-offline --no-audit
+    - echo "=== Linter ==="
+    - npm run lint
+    - echo "=== Typecheck ==="
+    - npm run typecheck
+    - echo "=== Tests y cobertura ==="
+    - npm run test:coverage
+    - echo "=== Build de producción ==="
+    - npm run build
+  coverage: '/Lines\s*:\s*(\d+(?:\.\d+)?)%/'
+  artifacts:
+    when: always
+    expire_in: 1 week
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/cobertura-coverage.xml
